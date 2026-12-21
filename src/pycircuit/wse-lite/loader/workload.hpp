@@ -1,5 +1,5 @@
 #pragma once
-#include "ports.hpp"
+#include "../interface/ports.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <stdexcept>
@@ -13,6 +13,10 @@ constexpr Mask bit(unsigned n) { return Mask{1} << n; }
 inline void check(bool ok, const std::string &message) {
   if (!ok)
     throw std::runtime_error(message);
+}
+
+inline void check_sync_offset(unsigned offset) {
+  check(offset < 512 * 1024 && offset % 4 == 0, "invalid Sync SRAM offset");
 }
 
 // PE encoding. Opcode 0 is a bubble. Preserve all operands in the trace

@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add standalone WSE-Lite replay on pyCircuit for one core or a 40-core mesh.
+  The device runs the preloaded program autonomously. Optional output capture
+  supports offline verification, statistics and Chrome traces. See
+  [decision 0008](docs/decisions/0008-wse-lite-execution-boundary.md).
 - Repository scaffolding: governance documents, packaging, lint/format
   configuration, CI, documentation skeleton, and the model package layout.
 - Design sources under `docs/design/`: the WSE system architecture whitepaper

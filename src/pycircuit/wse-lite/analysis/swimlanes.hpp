@@ -1,8 +1,8 @@
 #pragma once
 
-#include "workload.hpp"
+#include "../loader/workload.hpp"
 #ifndef WSE_CORE_ONLY
-#include "calendar/calreg.hpp"
+#include "../loader/calendar/calreg.hpp"
 #endif
 #include <array>
 #include <fstream>
@@ -47,7 +47,7 @@ class Swimlanes {
     CalDetails
   };
   unsigned round = 0;
-  Mask start = 0, tick_zero = 0, next_cycle = 0;
+  Mask start = 0, tick_zero = 0, next_cycle = 1, installed = 0;
   Lane rounds, domain;
   std::array<Lane, nodes> phases{};
   std::array<std::array<Lane, CalDetails>, nodes> collective{};
@@ -141,7 +141,7 @@ public:
         "PGAS initiator",   "PGAS responder", "PGAS stall",     "PUT read",
         "GET service read", "PUT write done", "GET write done", "PGAS switch"};
     static_assert(labels.size() == Details);
-    for (unsigned n = first_core; n < first_core + requests.size(); ++n) {
+    for (unsigned n = first_core; n < first_core + images.size(); ++n) {
       if (n != first_core)
         file << ",\n";
       metadata(n + 2, 0,
@@ -219,6 +219,7 @@ public:
     lane.round = round;
     emit(lane, window ? int(window->source) : -1, window ? window->ports : 0);
   }
+  void configuring() { ++installed; }
   void begin(Mask cycle) {
     if (!round) {
       file << ",\n";
@@ -235,8 +236,12 @@ public:
       }
     }
     ++round;
+    if (installed)
+      interval(rounds, next_cycle, installed, "CalReg install");
+    next_cycle += installed;
+    installed = 0;
     if (cycle > next_cycle)
-      interval(rounds, next_cycle, cycle - next_cycle, "CalReg install");
+      interval(rounds, next_cycle, cycle - next_cycle, "Await POST");
     interval(rounds, cycle, 1, "Launch");
     start = cycle + 1;
   }

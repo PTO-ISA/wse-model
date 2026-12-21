@@ -61,10 +61,3 @@ def Processor(
         pe3=p3,
     )
     return tx, status
-
-
-@ac.module
-def Core(task0: CoreRequests, own: ac.u6, net: Network) -> tuple[Injection, CoreStatus]:
-    # Standalone mode has only the four local participants.
-    tx, status = Processor(task0, own, net, ~MissingGroups(task0), 0)
-    return tx, status

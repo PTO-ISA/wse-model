@@ -6,21 +6,17 @@ namespace wse::cal {
 constexpr unsigned latency = 1, links = 134, fifo_depth = 4, arm = 8;
 
 // Results 40 and 41 report the Calendar domain and fabric occupancy.
-constexpr std::array requests = {
-    &Inputs::collective0,  &Inputs::collective1,  &Inputs::collective2,
-    &Inputs::collective3,  &Inputs::collective4,  &Inputs::collective5,
-    &Inputs::collective6,  &Inputs::collective7,  &Inputs::collective8,
-    &Inputs::collective9,  &Inputs::collective10, &Inputs::collective11,
-    &Inputs::collective12, &Inputs::collective13, &Inputs::collective14,
-    &Inputs::collective15, &Inputs::collective16, &Inputs::collective17,
-    &Inputs::collective18, &Inputs::collective19, &Inputs::collective20,
-    &Inputs::collective21, &Inputs::collective22, &Inputs::collective23,
-    &Inputs::collective24, &Inputs::collective25, &Inputs::collective26,
-    &Inputs::collective27, &Inputs::collective28, &Inputs::collective29,
-    &Inputs::collective30, &Inputs::collective31, &Inputs::collective32,
-    &Inputs::collective33, &Inputs::collective34, &Inputs::collective35,
-    &Inputs::collective36, &Inputs::collective37, &Inputs::collective38,
-    &Inputs::collective39};
+constexpr std::array posts = {
+    &Inputs::post0,  &Inputs::post1,  &Inputs::post2,  &Inputs::post3,
+    &Inputs::post4,  &Inputs::post5,  &Inputs::post6,  &Inputs::post7,
+    &Inputs::post8,  &Inputs::post9,  &Inputs::post10, &Inputs::post11,
+    &Inputs::post12, &Inputs::post13, &Inputs::post14, &Inputs::post15,
+    &Inputs::post16, &Inputs::post17, &Inputs::post18, &Inputs::post19,
+    &Inputs::post20, &Inputs::post21, &Inputs::post22, &Inputs::post23,
+    &Inputs::post24, &Inputs::post25, &Inputs::post26, &Inputs::post27,
+    &Inputs::post28, &Inputs::post29, &Inputs::post30, &Inputs::post31,
+    &Inputs::post32, &Inputs::post33, &Inputs::post34, &Inputs::post35,
+    &Inputs::post36, &Inputs::post37, &Inputs::post38, &Inputs::post39};
 constexpr std::array statuses = {
     &Outputs::result_42, &Outputs::result_43, &Outputs::result_44,
     &Outputs::result_45, &Outputs::result_46, &Outputs::result_47,
@@ -36,5 +32,5 @@ constexpr std::array statuses = {
     &Outputs::result_75, &Outputs::result_76, &Outputs::result_77,
     &Outputs::result_78, &Outputs::result_79, &Outputs::result_80,
     &Outputs::result_81};
-static_assert(requests.size() == nodes && statuses.size() == nodes);
+static_assert(posts.size() == nodes && statuses.size() == nodes);
 } // namespace wse::cal

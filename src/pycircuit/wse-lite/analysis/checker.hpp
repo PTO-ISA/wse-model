@@ -1,6 +1,6 @@
 #pragma once
 
-#include "workload.hpp"
+#include "../loader/workload.hpp"
 
 namespace wse {
 

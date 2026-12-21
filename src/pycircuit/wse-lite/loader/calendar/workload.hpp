@@ -44,7 +44,8 @@ struct Round {
     auto &t = tasks[node];
     check(bool(row >> code >> op >> type >> mask >> low >> high >> t.src >>
                t.dst >> t.rows >> t.bytes >> t.src_stride >> t.dst_stride >>
-               t.base >> t.capacity >> t.local >> fence),
+               t.base >> t.capacity >> t.local >> fence >> expected[node] >>
+               total[node]),
           "incomplete Calendar descriptor");
     bool reduce = code >= 2 && code <= 4;
     check(code && code <= 7 && type <= 7 &&
@@ -135,7 +136,7 @@ inline Task source_rows(const Task &tx) {
   return read;
 }
 
-inline void validate_destinations(Round &r) {
+inline void validate_destinations(const Round &r) {
   for (unsigned n = 0; n < nodes; ++n) {
     const auto &rx = r.tasks[n];
     Mask expected = 0;
@@ -174,11 +175,11 @@ inline void validate_destinations(Round &r) {
       }
     }
     check(expected <= UINT32_MAX, "receive byte count overflows");
-    r.expected[n] = expected;
+    check(r.expected[n] == expected, "incorrect remote receive threshold");
     if (rx.lands(n))
       expected += rx.total();
     check(expected <= UINT32_MAX, "total byte count overflows");
-    r.total[n] = expected;
+    check(r.total[n] == expected, "incorrect total receive threshold");
   }
 }
 

@@ -15,21 +15,21 @@ constexpr std::array engines = {&core::CoreStatus::pe0, &core::CoreStatus::pe1,
                                 &core::CoreStatus::pe2, &core::CoreStatus::pe3};
 
 #ifdef WSE_CORE_ONLY
-constexpr std::array requests = {&Inputs::task0};
+constexpr std::array images = {&Inputs::image0};
 constexpr std::array statuses = {&Outputs::result_1};
 #else
-// Four PE command heads and one status bundle per Core, in row-major order.
-constexpr std::array requests = {
-    &Inputs::task0,  &Inputs::task1,  &Inputs::task2,  &Inputs::task3,
-    &Inputs::task4,  &Inputs::task5,  &Inputs::task6,  &Inputs::task7,
-    &Inputs::task8,  &Inputs::task9,  &Inputs::task10, &Inputs::task11,
-    &Inputs::task12, &Inputs::task13, &Inputs::task14, &Inputs::task15,
-    &Inputs::task16, &Inputs::task17, &Inputs::task18, &Inputs::task19,
-    &Inputs::task20, &Inputs::task21, &Inputs::task22, &Inputs::task23,
-    &Inputs::task24, &Inputs::task25, &Inputs::task26, &Inputs::task27,
-    &Inputs::task28, &Inputs::task29, &Inputs::task30, &Inputs::task31,
-    &Inputs::task32, &Inputs::task33, &Inputs::task34, &Inputs::task35,
-    &Inputs::task36, &Inputs::task37, &Inputs::task38, &Inputs::task39};
+// Four PE preload lanes and one status bundle per Core, in row-major order.
+constexpr std::array images = {
+    &Inputs::image0,  &Inputs::image1,  &Inputs::image2,  &Inputs::image3,
+    &Inputs::image4,  &Inputs::image5,  &Inputs::image6,  &Inputs::image7,
+    &Inputs::image8,  &Inputs::image9,  &Inputs::image10, &Inputs::image11,
+    &Inputs::image12, &Inputs::image13, &Inputs::image14, &Inputs::image15,
+    &Inputs::image16, &Inputs::image17, &Inputs::image18, &Inputs::image19,
+    &Inputs::image20, &Inputs::image21, &Inputs::image22, &Inputs::image23,
+    &Inputs::image24, &Inputs::image25, &Inputs::image26, &Inputs::image27,
+    &Inputs::image28, &Inputs::image29, &Inputs::image30, &Inputs::image31,
+    &Inputs::image32, &Inputs::image33, &Inputs::image34, &Inputs::image35,
+    &Inputs::image36, &Inputs::image37, &Inputs::image38, &Inputs::image39};
 constexpr std::array statuses = {
     &Outputs::result_0,  &Outputs::result_1,  &Outputs::result_2,
     &Outputs::result_3,  &Outputs::result_4,  &Outputs::result_5,
@@ -45,7 +45,7 @@ constexpr std::array statuses = {
     &Outputs::result_33, &Outputs::result_34, &Outputs::result_35,
     &Outputs::result_36, &Outputs::result_37, &Outputs::result_38,
     &Outputs::result_39};
-static_assert(requests.size() == nodes && statuses.size() == nodes);
+static_assert(images.size() == nodes && statuses.size() == nodes);
 #endif
 constexpr std::array completions = {&dma::DmaStatus::c0, &dma::DmaStatus::c1,
                                     &dma::DmaStatus::c2, &dma::DmaStatus::c3,

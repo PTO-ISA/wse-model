@@ -10,6 +10,11 @@ new SuperscalarNPU target with TLSU/Shared-memory router interfaces. This page
 continues to describe the existing implementation, which has not yet migrated;
 see [decision 0007](../decisions/0007-superscalarnpu-whitepaper.md).
 
+For [WSE-Lite](../../src/pycircuit/wse-lite/README.md), pyCircuit owns each
+microarchitectural state transition. The driver handles the device lifecycle.
+Verification and performance analysis run offline on recorded outputs, as
+specified in [decision 0008](../decisions/0008-wse-lite-execution-boundary.md).
+
 ## Module map
 
 ### Top-level modules

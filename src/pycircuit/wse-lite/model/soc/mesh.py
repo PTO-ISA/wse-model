@@ -1,17 +1,19 @@
 # ruff: noqa: F821, F823, F841, N802
 """Static 5 by 8 mesh. Node IDs increase eastward, then southward."""
 
-from calendar import CalReg
-from types import Flit, Ingress, TaskRequest
+from types import Flit, Ingress
 
 from align import AlignDomain, CalendarCommand, DomainStatus
 from config import FIFO_DEPTH, LINK_LATENCY, LINKS, NODES
-from core import CoreStatus, MissingGroups
+from core import CoreStatus
+from device import DeviceCalendar, Maintenance, Post
 from dma import CoreRequests
-from node import Node, NodeStatus
+from node import NodeStatus
 from pgas import Forward, Packet
+from program import Boot, Startup
 from reservation import Router
-from router import Station
+from syncsram import SyncSram
+from tile import Tile
 
 import pycircuit as ac
 
@@ -59,87 +61,88 @@ def ResolveReservations(
 
 @ac.module
 def Mesh(
-    task0: CoreRequests,
-    task1: CoreRequests,
-    task2: CoreRequests,
-    task3: CoreRequests,
-    task4: CoreRequests,
-    task5: CoreRequests,
-    task6: CoreRequests,
-    task7: CoreRequests,
-    task8: CoreRequests,
-    task9: CoreRequests,
-    task10: CoreRequests,
-    task11: CoreRequests,
-    task12: CoreRequests,
-    task13: CoreRequests,
-    task14: CoreRequests,
-    task15: CoreRequests,
-    task16: CoreRequests,
-    task17: CoreRequests,
-    task18: CoreRequests,
-    task19: CoreRequests,
-    task20: CoreRequests,
-    task21: CoreRequests,
-    task22: CoreRequests,
-    task23: CoreRequests,
-    task24: CoreRequests,
-    task25: CoreRequests,
-    task26: CoreRequests,
-    task27: CoreRequests,
-    task28: CoreRequests,
-    task29: CoreRequests,
-    task30: CoreRequests,
-    task31: CoreRequests,
-    task32: CoreRequests,
-    task33: CoreRequests,
-    task34: CoreRequests,
-    task35: CoreRequests,
-    task36: CoreRequests,
-    task37: CoreRequests,
-    task38: CoreRequests,
-    task39: CoreRequests,
-    command: CalendarCommand,
-    collective0: TaskRequest,
-    collective1: TaskRequest,
-    collective2: TaskRequest,
-    collective3: TaskRequest,
-    collective4: TaskRequest,
-    collective5: TaskRequest,
-    collective6: TaskRequest,
-    collective7: TaskRequest,
-    collective8: TaskRequest,
-    collective9: TaskRequest,
-    collective10: TaskRequest,
-    collective11: TaskRequest,
-    collective12: TaskRequest,
-    collective13: TaskRequest,
-    collective14: TaskRequest,
-    collective15: TaskRequest,
-    collective16: TaskRequest,
-    collective17: TaskRequest,
-    collective18: TaskRequest,
-    collective19: TaskRequest,
-    collective20: TaskRequest,
-    collective21: TaskRequest,
-    collective22: TaskRequest,
-    collective23: TaskRequest,
-    collective24: TaskRequest,
-    collective25: TaskRequest,
-    collective26: TaskRequest,
-    collective27: TaskRequest,
-    collective28: TaskRequest,
-    collective29: TaskRequest,
-    collective30: TaskRequest,
-    collective31: TaskRequest,
-    collective32: TaskRequest,
-    collective33: TaskRequest,
-    collective34: TaskRequest,
-    collective35: TaskRequest,
-    collective36: TaskRequest,
-    collective37: TaskRequest,
-    collective38: TaskRequest,
-    collective39: TaskRequest,
+    boot: Boot,
+    maintenance: Maintenance,
+    image0: CoreRequests,
+    image1: CoreRequests,
+    image2: CoreRequests,
+    image3: CoreRequests,
+    image4: CoreRequests,
+    image5: CoreRequests,
+    image6: CoreRequests,
+    image7: CoreRequests,
+    image8: CoreRequests,
+    image9: CoreRequests,
+    image10: CoreRequests,
+    image11: CoreRequests,
+    image12: CoreRequests,
+    image13: CoreRequests,
+    image14: CoreRequests,
+    image15: CoreRequests,
+    image16: CoreRequests,
+    image17: CoreRequests,
+    image18: CoreRequests,
+    image19: CoreRequests,
+    image20: CoreRequests,
+    image21: CoreRequests,
+    image22: CoreRequests,
+    image23: CoreRequests,
+    image24: CoreRequests,
+    image25: CoreRequests,
+    image26: CoreRequests,
+    image27: CoreRequests,
+    image28: CoreRequests,
+    image29: CoreRequests,
+    image30: CoreRequests,
+    image31: CoreRequests,
+    image32: CoreRequests,
+    image33: CoreRequests,
+    image34: CoreRequests,
+    image35: CoreRequests,
+    image36: CoreRequests,
+    image37: CoreRequests,
+    image38: CoreRequests,
+    image39: CoreRequests,
+    post0: Post,
+    post1: Post,
+    post2: Post,
+    post3: Post,
+    post4: Post,
+    post5: Post,
+    post6: Post,
+    post7: Post,
+    post8: Post,
+    post9: Post,
+    post10: Post,
+    post11: Post,
+    post12: Post,
+    post13: Post,
+    post14: Post,
+    post15: Post,
+    post16: Post,
+    post17: Post,
+    post18: Post,
+    post19: Post,
+    post20: Post,
+    post21: Post,
+    post22: Post,
+    post23: Post,
+    post24: Post,
+    post25: Post,
+    post26: Post,
+    post27: Post,
+    post28: Post,
+    post29: Post,
+    post30: Post,
+    post31: Post,
+    post32: Post,
+    post33: Post,
+    post34: Post,
+    post35: Post,
+    post36: Post,
+    post37: Post,
+    post38: Post,
+    post39: Post,
 ) -> tuple[
     CoreStatus,
     CoreStatus,
@@ -223,7 +226,271 @@ def Mesh(
     NodeStatus,
     NodeStatus,
     NodeStatus,
+    CalendarCommand,
+    ac.u1,
 ]:
+    # Program, descriptor and maintenance images are sealed at start.
+    running, traffic, preload = Startup(boot)
+    (
+        words0,
+        words1,
+        words2,
+        words3,
+        words4,
+        words5,
+        words6,
+        words7,
+        words8,
+        words9,
+        words10,
+        words11,
+        words12,
+        words13,
+        words14,
+        words15,
+        words16,
+        words17,
+        words18,
+        words19,
+        words20,
+        words21,
+        words22,
+        words23,
+        words24,
+        words25,
+        words26,
+        words27,
+        words28,
+        words29,
+        words30,
+        words31,
+        words32,
+        words33,
+        words34,
+        words35,
+        words36,
+        words37,
+        words38,
+        words39,
+    ) = SyncSram(
+        reads0,
+        writes0,
+        reads1,
+        writes1,
+        reads2,
+        writes2,
+        reads3,
+        writes3,
+        reads4,
+        writes4,
+        reads5,
+        writes5,
+        reads6,
+        writes6,
+        reads7,
+        writes7,
+        reads8,
+        writes8,
+        reads9,
+        writes9,
+        reads10,
+        writes10,
+        reads11,
+        writes11,
+        reads12,
+        writes12,
+        reads13,
+        writes13,
+        reads14,
+        writes14,
+        reads15,
+        writes15,
+        reads16,
+        writes16,
+        reads17,
+        writes17,
+        reads18,
+        writes18,
+        reads19,
+        writes19,
+        reads20,
+        writes20,
+        reads21,
+        writes21,
+        reads22,
+        writes22,
+        reads23,
+        writes23,
+        reads24,
+        writes24,
+        reads25,
+        writes25,
+        reads26,
+        writes26,
+        reads27,
+        writes27,
+        reads28,
+        writes28,
+        reads29,
+        writes29,
+        reads30,
+        writes30,
+        reads31,
+        writes31,
+        reads32,
+        writes32,
+        reads33,
+        writes33,
+        reads34,
+        writes34,
+        reads35,
+        writes35,
+        reads36,
+        writes36,
+        reads37,
+        writes37,
+        reads38,
+        writes38,
+        reads39,
+        writes39,
+    )
+    requested = (
+        op0
+        | op1
+        | op2
+        | op3
+        | op4
+        | op5
+        | op6
+        | op7
+        | op8
+        | op9
+        | op10
+        | op11
+        | op12
+        | op13
+        | op14
+        | op15
+        | op16
+        | op17
+        | op18
+        | op19
+        | op20
+        | op21
+        | op22
+        | op23
+        | op24
+        | op25
+        | op26
+        | op27
+        | op28
+        | op29
+        | op30
+        | op31
+        | op32
+        | op33
+        | op34
+        | op35
+        | op36
+        | op37
+        | op38
+        | op39
+    )
+    participants = (
+        members0
+        | members1
+        | members2
+        | members3
+        | members4
+        | members5
+        | members6
+        | members7
+        | members8
+        | members9
+        | members10
+        | members11
+        | members12
+        | members13
+        | members14
+        | members15
+        | members16
+        | members17
+        | members18
+        | members19
+        | members20
+        | members21
+        | members22
+        | members23
+        | members24
+        | members25
+        | members26
+        | members27
+        | members28
+        | members29
+        | members30
+        | members31
+        | members32
+        | members33
+        | members34
+        | members35
+        | members36
+        | members37
+        | members38
+        | members39
+    )
+    halted = (
+        core0.done
+        & core1.done
+        & core2.done
+        & core3.done
+        & core4.done
+        & core5.done
+        & core6.done
+        & core7.done
+        & core8.done
+        & core9.done
+        & core10.done
+        & core11.done
+        & core12.done
+        & core13.done
+        & core14.done
+        & core15.done
+        & core16.done
+        & core17.done
+        & core18.done
+        & core19.done
+        & core20.done
+        & core21.done
+        & core22.done
+        & core23.done
+        & core24.done
+        & core25.done
+        & core26.done
+        & core27.done
+        & core28.done
+        & core29.done
+        & core30.done
+        & core31.done
+        & core32.done
+        & core33.done
+        & core34.done
+        & core35.done
+        & core36.done
+        & core37.done
+        & core38.done
+        & core39.done
+    )
+    command = DeviceCalendar(
+        running,
+        preload,
+        boot.address,
+        maintenance,
+        domain,
+        requested,
+        participants,
+    )
+    done = running and halted and domain.opcode == 0 and command.kind == 0 and network_empty
+
     # FIFO indices follow sorted (source, destination) pairs.
     # Links in row 0 (nodes 0 to 7).
     link_0_1 = ac.queue[Flit](
@@ -1440,536 +1707,6 @@ def Mesh(
         network_empty,
         faults,
     )
-
-    # Nodes in row 0 (nodes 0 to 7).
-    n0_tx, n0_status, n0_report, n0_fault, accepted0 = Node(
-        collective0,
-        task0.pe0.ctrl,
-        domain,
-        0,
-        1,
-        injected[0:1],
-        r0_delivery,
-        landed[0:1],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window0, active0 = CalReg(command, write, 0, domain)
-    n1_tx, n1_status, n1_report, n1_fault, accepted1 = Node(
-        collective1,
-        task1.pe0.ctrl,
-        domain,
-        1,
-        2,
-        injected[1:2],
-        r1_delivery,
-        landed[1:2],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window1, active1 = CalReg(command, write, 1, domain)
-    n2_tx, n2_status, n2_report, n2_fault, accepted2 = Node(
-        collective2,
-        task2.pe0.ctrl,
-        domain,
-        2,
-        4,
-        injected[2:3],
-        r2_delivery,
-        landed[2:3],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window2, active2 = CalReg(command, write, 2, domain)
-    n3_tx, n3_status, n3_report, n3_fault, accepted3 = Node(
-        collective3,
-        task3.pe0.ctrl,
-        domain,
-        3,
-        8,
-        injected[3:4],
-        r3_delivery,
-        landed[3:4],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window3, active3 = CalReg(command, write, 3, domain)
-    n4_tx, n4_status, n4_report, n4_fault, accepted4 = Node(
-        collective4,
-        task4.pe0.ctrl,
-        domain,
-        4,
-        16,
-        injected[4:5],
-        r4_delivery,
-        landed[4:5],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window4, active4 = CalReg(command, write, 4, domain)
-    n5_tx, n5_status, n5_report, n5_fault, accepted5 = Node(
-        collective5,
-        task5.pe0.ctrl,
-        domain,
-        5,
-        32,
-        injected[5:6],
-        r5_delivery,
-        landed[5:6],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window5, active5 = CalReg(command, write, 5, domain)
-    n6_tx, n6_status, n6_report, n6_fault, accepted6 = Node(
-        collective6,
-        task6.pe0.ctrl,
-        domain,
-        6,
-        64,
-        injected[6:7],
-        r6_delivery,
-        landed[6:7],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window6, active6 = CalReg(command, write, 6, domain)
-    n7_tx, n7_status, n7_report, n7_fault, accepted7 = Node(
-        collective7,
-        task7.pe0.ctrl,
-        domain,
-        7,
-        128,
-        injected[7:8],
-        r7_delivery,
-        landed[7:8],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window7, active7 = CalReg(command, write, 7, domain)
-
-    # Nodes in row 1 (nodes 8 to 15).
-    n8_tx, n8_status, n8_report, n8_fault, accepted8 = Node(
-        collective8,
-        task8.pe0.ctrl,
-        domain,
-        8,
-        256,
-        injected[8:9],
-        r8_delivery,
-        landed[8:9],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window8, active8 = CalReg(command, write, 8, domain)
-    n9_tx, n9_status, n9_report, n9_fault, accepted9 = Node(
-        collective9,
-        task9.pe0.ctrl,
-        domain,
-        9,
-        512,
-        injected[9:10],
-        r9_delivery,
-        landed[9:10],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window9, active9 = CalReg(command, write, 9, domain)
-    n10_tx, n10_status, n10_report, n10_fault, accepted10 = Node(
-        collective10,
-        task10.pe0.ctrl,
-        domain,
-        10,
-        1024,
-        injected[10:11],
-        r10_delivery,
-        landed[10:11],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window10, active10 = CalReg(command, write, 10, domain)
-    n11_tx, n11_status, n11_report, n11_fault, accepted11 = Node(
-        collective11,
-        task11.pe0.ctrl,
-        domain,
-        11,
-        2048,
-        injected[11:12],
-        r11_delivery,
-        landed[11:12],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window11, active11 = CalReg(command, write, 11, domain)
-    n12_tx, n12_status, n12_report, n12_fault, accepted12 = Node(
-        collective12,
-        task12.pe0.ctrl,
-        domain,
-        12,
-        4096,
-        injected[12:13],
-        r12_delivery,
-        landed[12:13],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window12, active12 = CalReg(command, write, 12, domain)
-    n13_tx, n13_status, n13_report, n13_fault, accepted13 = Node(
-        collective13,
-        task13.pe0.ctrl,
-        domain,
-        13,
-        8192,
-        injected[13:14],
-        r13_delivery,
-        landed[13:14],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window13, active13 = CalReg(command, write, 13, domain)
-    n14_tx, n14_status, n14_report, n14_fault, accepted14 = Node(
-        collective14,
-        task14.pe0.ctrl,
-        domain,
-        14,
-        16384,
-        injected[14:15],
-        r14_delivery,
-        landed[14:15],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window14, active14 = CalReg(command, write, 14, domain)
-    n15_tx, n15_status, n15_report, n15_fault, accepted15 = Node(
-        collective15,
-        task15.pe0.ctrl,
-        domain,
-        15,
-        32768,
-        injected[15:16],
-        r15_delivery,
-        landed[15:16],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window15, active15 = CalReg(command, write, 15, domain)
-
-    # Nodes in row 2 (nodes 16 to 23).
-    n16_tx, n16_status, n16_report, n16_fault, accepted16 = Node(
-        collective16,
-        task16.pe0.ctrl,
-        domain,
-        16,
-        65536,
-        injected[16:17],
-        r16_delivery,
-        landed[16:17],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window16, active16 = CalReg(command, write, 16, domain)
-    n17_tx, n17_status, n17_report, n17_fault, accepted17 = Node(
-        collective17,
-        task17.pe0.ctrl,
-        domain,
-        17,
-        131072,
-        injected[17:18],
-        r17_delivery,
-        landed[17:18],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window17, active17 = CalReg(command, write, 17, domain)
-    n18_tx, n18_status, n18_report, n18_fault, accepted18 = Node(
-        collective18,
-        task18.pe0.ctrl,
-        domain,
-        18,
-        262144,
-        injected[18:19],
-        r18_delivery,
-        landed[18:19],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window18, active18 = CalReg(command, write, 18, domain)
-    n19_tx, n19_status, n19_report, n19_fault, accepted19 = Node(
-        collective19,
-        task19.pe0.ctrl,
-        domain,
-        19,
-        524288,
-        injected[19:20],
-        r19_delivery,
-        landed[19:20],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window19, active19 = CalReg(command, write, 19, domain)
-    n20_tx, n20_status, n20_report, n20_fault, accepted20 = Node(
-        collective20,
-        task20.pe0.ctrl,
-        domain,
-        20,
-        1048576,
-        injected[20:21],
-        r20_delivery,
-        landed[20:21],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window20, active20 = CalReg(command, write, 20, domain)
-    n21_tx, n21_status, n21_report, n21_fault, accepted21 = Node(
-        collective21,
-        task21.pe0.ctrl,
-        domain,
-        21,
-        2097152,
-        injected[21:22],
-        r21_delivery,
-        landed[21:22],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window21, active21 = CalReg(command, write, 21, domain)
-    n22_tx, n22_status, n22_report, n22_fault, accepted22 = Node(
-        collective22,
-        task22.pe0.ctrl,
-        domain,
-        22,
-        4194304,
-        injected[22:23],
-        r22_delivery,
-        landed[22:23],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window22, active22 = CalReg(command, write, 22, domain)
-    n23_tx, n23_status, n23_report, n23_fault, accepted23 = Node(
-        collective23,
-        task23.pe0.ctrl,
-        domain,
-        23,
-        8388608,
-        injected[23:24],
-        r23_delivery,
-        landed[23:24],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window23, active23 = CalReg(command, write, 23, domain)
-
-    # Nodes in row 3 (nodes 24 to 31).
-    n24_tx, n24_status, n24_report, n24_fault, accepted24 = Node(
-        collective24,
-        task24.pe0.ctrl,
-        domain,
-        24,
-        16777216,
-        injected[24:25],
-        r24_delivery,
-        landed[24:25],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window24, active24 = CalReg(command, write, 24, domain)
-    n25_tx, n25_status, n25_report, n25_fault, accepted25 = Node(
-        collective25,
-        task25.pe0.ctrl,
-        domain,
-        25,
-        33554432,
-        injected[25:26],
-        r25_delivery,
-        landed[25:26],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window25, active25 = CalReg(command, write, 25, domain)
-    n26_tx, n26_status, n26_report, n26_fault, accepted26 = Node(
-        collective26,
-        task26.pe0.ctrl,
-        domain,
-        26,
-        67108864,
-        injected[26:27],
-        r26_delivery,
-        landed[26:27],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window26, active26 = CalReg(command, write, 26, domain)
-    n27_tx, n27_status, n27_report, n27_fault, accepted27 = Node(
-        collective27,
-        task27.pe0.ctrl,
-        domain,
-        27,
-        134217728,
-        injected[27:28],
-        r27_delivery,
-        landed[27:28],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window27, active27 = CalReg(command, write, 27, domain)
-    n28_tx, n28_status, n28_report, n28_fault, accepted28 = Node(
-        collective28,
-        task28.pe0.ctrl,
-        domain,
-        28,
-        268435456,
-        injected[28:29],
-        r28_delivery,
-        landed[28:29],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window28, active28 = CalReg(command, write, 28, domain)
-    n29_tx, n29_status, n29_report, n29_fault, accepted29 = Node(
-        collective29,
-        task29.pe0.ctrl,
-        domain,
-        29,
-        536870912,
-        injected[29:30],
-        r29_delivery,
-        landed[29:30],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window29, active29 = CalReg(command, write, 29, domain)
-    n30_tx, n30_status, n30_report, n30_fault, accepted30 = Node(
-        collective30,
-        task30.pe0.ctrl,
-        domain,
-        30,
-        1073741824,
-        injected[30:31],
-        r30_delivery,
-        landed[30:31],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window30, active30 = CalReg(command, write, 30, domain)
-    n31_tx, n31_status, n31_report, n31_fault, accepted31 = Node(
-        collective31,
-        task31.pe0.ctrl,
-        domain,
-        31,
-        2147483648,
-        injected[31:32],
-        r31_delivery,
-        landed[31:32],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window31, active31 = CalReg(command, write, 31, domain)
-
-    # Nodes in row 4 (nodes 32 to 39).
-    n32_tx, n32_status, n32_report, n32_fault, accepted32 = Node(
-        collective32,
-        task32.pe0.ctrl,
-        domain,
-        32,
-        4294967296,
-        injected[32:33],
-        r32_delivery,
-        landed[32:33],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window32, active32 = CalReg(command, write, 32, domain)
-    n33_tx, n33_status, n33_report, n33_fault, accepted33 = Node(
-        collective33,
-        task33.pe0.ctrl,
-        domain,
-        33,
-        8589934592,
-        injected[33:34],
-        r33_delivery,
-        landed[33:34],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window33, active33 = CalReg(command, write, 33, domain)
-    n34_tx, n34_status, n34_report, n34_fault, accepted34 = Node(
-        collective34,
-        task34.pe0.ctrl,
-        domain,
-        34,
-        17179869184,
-        injected[34:35],
-        r34_delivery,
-        landed[34:35],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window34, active34 = CalReg(command, write, 34, domain)
-    n35_tx, n35_status, n35_report, n35_fault, accepted35 = Node(
-        collective35,
-        task35.pe0.ctrl,
-        domain,
-        35,
-        34359738368,
-        injected[35:36],
-        r35_delivery,
-        landed[35:36],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window35, active35 = CalReg(command, write, 35, domain)
-    n36_tx, n36_status, n36_report, n36_fault, accepted36 = Node(
-        collective36,
-        task36.pe0.ctrl,
-        domain,
-        36,
-        68719476736,
-        injected[36:37],
-        r36_delivery,
-        landed[36:37],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window36, active36 = CalReg(command, write, 36, domain)
-    n37_tx, n37_status, n37_report, n37_fault, accepted37 = Node(
-        collective37,
-        task37.pe0.ctrl,
-        domain,
-        37,
-        137438953472,
-        injected[37:38],
-        r37_delivery,
-        landed[37:38],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window37, active37 = CalReg(command, write, 37, domain)
-    n38_tx, n38_status, n38_report, n38_fault, accepted38 = Node(
-        collective38,
-        task38.pe0.ctrl,
-        domain,
-        38,
-        274877906944,
-        injected[38:39],
-        r38_delivery,
-        landed[38:39],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window38, active38 = CalReg(command, write, 38, domain)
-    n39_tx, n39_status, n39_report, n39_fault, accepted39 = Node(
-        collective39,
-        task39.pe0.ctrl,
-        domain,
-        39,
-        549755813888,
-        injected[39:40],
-        r39_delivery,
-        landed[39:40],
-        faults,
-        0xAAAAAAAAAAAAAAAAAAAA,
-    )
-    window39, active39 = CalReg(command, write, 39, domain)
 
     # Tie off only the absent neighbors on the mesh boundary.
     idle = Ingress(
@@ -3874,62 +3611,77 @@ def Mesh(
         packet=Packet(kind=0, source=0, dest=0, addr=0, length=0, last=0, slot=0),
     )
     # Reduce missing membership across the same snapshot of all 160 heads.
-    row0 = (
-        MissingGroups(task0)
-        | MissingGroups(task1)
-        | MissingGroups(task2)
-        | MissingGroups(task3)
-        | MissingGroups(task4)
-        | MissingGroups(task5)
-        | MissingGroups(task6)
-        | MissingGroups(task7)
-    )
+    row0 = missing0 | missing1 | missing2 | missing3 | missing4 | missing5 | missing6 | missing7
     row1 = (
-        MissingGroups(task8)
-        | MissingGroups(task9)
-        | MissingGroups(task10)
-        | MissingGroups(task11)
-        | MissingGroups(task12)
-        | MissingGroups(task13)
-        | MissingGroups(task14)
-        | MissingGroups(task15)
+        missing8 | missing9 | missing10 | missing11 | missing12 | missing13 | missing14 | missing15
     )
     row2 = (
-        MissingGroups(task16)
-        | MissingGroups(task17)
-        | MissingGroups(task18)
-        | MissingGroups(task19)
-        | MissingGroups(task20)
-        | MissingGroups(task21)
-        | MissingGroups(task22)
-        | MissingGroups(task23)
+        missing16
+        | missing17
+        | missing18
+        | missing19
+        | missing20
+        | missing21
+        | missing22
+        | missing23
     )
     row3 = (
-        MissingGroups(task24)
-        | MissingGroups(task25)
-        | MissingGroups(task26)
-        | MissingGroups(task27)
-        | MissingGroups(task28)
-        | MissingGroups(task29)
-        | MissingGroups(task30)
-        | MissingGroups(task31)
+        missing24
+        | missing25
+        | missing26
+        | missing27
+        | missing28
+        | missing29
+        | missing30
+        | missing31
     )
     row4 = (
-        MissingGroups(task32)
-        | MissingGroups(task33)
-        | MissingGroups(task34)
-        | MissingGroups(task35)
-        | MissingGroups(task36)
-        | MissingGroups(task37)
-        | MissingGroups(task38)
-        | MissingGroups(task39)
+        missing32
+        | missing33
+        | missing34
+        | missing35
+        | missing36
+        | missing37
+        | missing38
+        | missing39
     )
     released = ~(row0 | row1 | row2 | row3 | row4)
     # The same four output grants that enqueue Calendar flits mask the
     # corresponding physical directions for both PGAS virtual channels.
-    north0, east0, south0, west0, credit0, core0 = Station(
-        task0,
-        accepted0,
+    (
+        north0,
+        east0,
+        south0,
+        west0,
+        credit0,
+        core0,
+        missing0,
+        reads0,
+        writes0,
+        op0,
+        members0,
+        n0_tx,
+        n0_status,
+        n0_report,
+        n0_fault,
+        window0,
+        active0,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image0,
+        post0,
+        words0,
+        command,
+        write,
+        domain,
+        1,
+        injected[0:1],
+        r0_delivery,
+        landed[0:1],
+        faults,
         ac.concat(r0_push_west, r0_push_south, r0_push_east, r0_push_north),
         0,
         edge,
@@ -3942,9 +3694,40 @@ def Mesh(
         0,
         released,
     )
-    north1, east1, south1, west1, credit1, core1 = Station(
-        task1,
-        accepted1,
+    (
+        north1,
+        east1,
+        south1,
+        west1,
+        credit1,
+        core1,
+        missing1,
+        reads1,
+        writes1,
+        op1,
+        members1,
+        n1_tx,
+        n1_status,
+        n1_report,
+        n1_fault,
+        window1,
+        active1,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image1,
+        post1,
+        words1,
+        command,
+        write,
+        domain,
+        2,
+        injected[1:2],
+        r1_delivery,
+        landed[1:2],
+        faults,
         ac.concat(r1_push_west, r1_push_south, r1_push_east, r1_push_north),
         1,
         edge,
@@ -3957,9 +3740,40 @@ def Mesh(
         credit0,
         released,
     )
-    north2, east2, south2, west2, credit2, core2 = Station(
-        task2,
-        accepted2,
+    (
+        north2,
+        east2,
+        south2,
+        west2,
+        credit2,
+        core2,
+        missing2,
+        reads2,
+        writes2,
+        op2,
+        members2,
+        n2_tx,
+        n2_status,
+        n2_report,
+        n2_fault,
+        window2,
+        active2,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image2,
+        post2,
+        words2,
+        command,
+        write,
+        domain,
+        4,
+        injected[2:3],
+        r2_delivery,
+        landed[2:3],
+        faults,
         ac.concat(r2_push_west, r2_push_south, r2_push_east, r2_push_north),
         2,
         edge,
@@ -3972,9 +3786,40 @@ def Mesh(
         credit1,
         released,
     )
-    north3, east3, south3, west3, credit3, core3 = Station(
-        task3,
-        accepted3,
+    (
+        north3,
+        east3,
+        south3,
+        west3,
+        credit3,
+        core3,
+        missing3,
+        reads3,
+        writes3,
+        op3,
+        members3,
+        n3_tx,
+        n3_status,
+        n3_report,
+        n3_fault,
+        window3,
+        active3,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image3,
+        post3,
+        words3,
+        command,
+        write,
+        domain,
+        8,
+        injected[3:4],
+        r3_delivery,
+        landed[3:4],
+        faults,
         ac.concat(r3_push_west, r3_push_south, r3_push_east, r3_push_north),
         3,
         edge,
@@ -3987,9 +3832,40 @@ def Mesh(
         credit2,
         released,
     )
-    north4, east4, south4, west4, credit4, core4 = Station(
-        task4,
-        accepted4,
+    (
+        north4,
+        east4,
+        south4,
+        west4,
+        credit4,
+        core4,
+        missing4,
+        reads4,
+        writes4,
+        op4,
+        members4,
+        n4_tx,
+        n4_status,
+        n4_report,
+        n4_fault,
+        window4,
+        active4,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image4,
+        post4,
+        words4,
+        command,
+        write,
+        domain,
+        16,
+        injected[4:5],
+        r4_delivery,
+        landed[4:5],
+        faults,
         ac.concat(r4_push_west, r4_push_south, r4_push_east, r4_push_north),
         4,
         edge,
@@ -4002,9 +3878,40 @@ def Mesh(
         credit3,
         released,
     )
-    north5, east5, south5, west5, credit5, core5 = Station(
-        task5,
-        accepted5,
+    (
+        north5,
+        east5,
+        south5,
+        west5,
+        credit5,
+        core5,
+        missing5,
+        reads5,
+        writes5,
+        op5,
+        members5,
+        n5_tx,
+        n5_status,
+        n5_report,
+        n5_fault,
+        window5,
+        active5,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image5,
+        post5,
+        words5,
+        command,
+        write,
+        domain,
+        32,
+        injected[5:6],
+        r5_delivery,
+        landed[5:6],
+        faults,
         ac.concat(r5_push_west, r5_push_south, r5_push_east, r5_push_north),
         5,
         edge,
@@ -4017,9 +3924,40 @@ def Mesh(
         credit4,
         released,
     )
-    north6, east6, south6, west6, credit6, core6 = Station(
-        task6,
-        accepted6,
+    (
+        north6,
+        east6,
+        south6,
+        west6,
+        credit6,
+        core6,
+        missing6,
+        reads6,
+        writes6,
+        op6,
+        members6,
+        n6_tx,
+        n6_status,
+        n6_report,
+        n6_fault,
+        window6,
+        active6,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image6,
+        post6,
+        words6,
+        command,
+        write,
+        domain,
+        64,
+        injected[6:7],
+        r6_delivery,
+        landed[6:7],
+        faults,
         ac.concat(r6_push_west, r6_push_south, r6_push_east, r6_push_north),
         6,
         edge,
@@ -4032,9 +3970,40 @@ def Mesh(
         credit5,
         released,
     )
-    north7, east7, south7, west7, credit7, core7 = Station(
-        task7,
-        accepted7,
+    (
+        north7,
+        east7,
+        south7,
+        west7,
+        credit7,
+        core7,
+        missing7,
+        reads7,
+        writes7,
+        op7,
+        members7,
+        n7_tx,
+        n7_status,
+        n7_report,
+        n7_fault,
+        window7,
+        active7,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image7,
+        post7,
+        words7,
+        command,
+        write,
+        domain,
+        128,
+        injected[7:8],
+        r7_delivery,
+        landed[7:8],
+        faults,
         ac.concat(r7_push_west, r7_push_south, r7_push_east, r7_push_north),
         7,
         edge,
@@ -4047,9 +4016,40 @@ def Mesh(
         credit6,
         released,
     )
-    north8, east8, south8, west8, credit8, core8 = Station(
-        task8,
-        accepted8,
+    (
+        north8,
+        east8,
+        south8,
+        west8,
+        credit8,
+        core8,
+        missing8,
+        reads8,
+        writes8,
+        op8,
+        members8,
+        n8_tx,
+        n8_status,
+        n8_report,
+        n8_fault,
+        window8,
+        active8,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image8,
+        post8,
+        words8,
+        command,
+        write,
+        domain,
+        256,
+        injected[8:9],
+        r8_delivery,
+        landed[8:9],
+        faults,
         ac.concat(r8_push_west, r8_push_south, r8_push_east, r8_push_north),
         8,
         south0,
@@ -4062,9 +4062,40 @@ def Mesh(
         0,
         released,
     )
-    north9, east9, south9, west9, credit9, core9 = Station(
-        task9,
-        accepted9,
+    (
+        north9,
+        east9,
+        south9,
+        west9,
+        credit9,
+        core9,
+        missing9,
+        reads9,
+        writes9,
+        op9,
+        members9,
+        n9_tx,
+        n9_status,
+        n9_report,
+        n9_fault,
+        window9,
+        active9,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image9,
+        post9,
+        words9,
+        command,
+        write,
+        domain,
+        512,
+        injected[9:10],
+        r9_delivery,
+        landed[9:10],
+        faults,
         ac.concat(r9_push_west, r9_push_south, r9_push_east, r9_push_north),
         9,
         south1,
@@ -4077,9 +4108,40 @@ def Mesh(
         credit8,
         released,
     )
-    north10, east10, south10, west10, credit10, core10 = Station(
-        task10,
-        accepted10,
+    (
+        north10,
+        east10,
+        south10,
+        west10,
+        credit10,
+        core10,
+        missing10,
+        reads10,
+        writes10,
+        op10,
+        members10,
+        n10_tx,
+        n10_status,
+        n10_report,
+        n10_fault,
+        window10,
+        active10,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image10,
+        post10,
+        words10,
+        command,
+        write,
+        domain,
+        1024,
+        injected[10:11],
+        r10_delivery,
+        landed[10:11],
+        faults,
         ac.concat(r10_push_west, r10_push_south, r10_push_east, r10_push_north),
         10,
         south2,
@@ -4092,9 +4154,40 @@ def Mesh(
         credit9,
         released,
     )
-    north11, east11, south11, west11, credit11, core11 = Station(
-        task11,
-        accepted11,
+    (
+        north11,
+        east11,
+        south11,
+        west11,
+        credit11,
+        core11,
+        missing11,
+        reads11,
+        writes11,
+        op11,
+        members11,
+        n11_tx,
+        n11_status,
+        n11_report,
+        n11_fault,
+        window11,
+        active11,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image11,
+        post11,
+        words11,
+        command,
+        write,
+        domain,
+        2048,
+        injected[11:12],
+        r11_delivery,
+        landed[11:12],
+        faults,
         ac.concat(r11_push_west, r11_push_south, r11_push_east, r11_push_north),
         11,
         south3,
@@ -4107,9 +4200,40 @@ def Mesh(
         credit10,
         released,
     )
-    north12, east12, south12, west12, credit12, core12 = Station(
-        task12,
-        accepted12,
+    (
+        north12,
+        east12,
+        south12,
+        west12,
+        credit12,
+        core12,
+        missing12,
+        reads12,
+        writes12,
+        op12,
+        members12,
+        n12_tx,
+        n12_status,
+        n12_report,
+        n12_fault,
+        window12,
+        active12,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image12,
+        post12,
+        words12,
+        command,
+        write,
+        domain,
+        4096,
+        injected[12:13],
+        r12_delivery,
+        landed[12:13],
+        faults,
         ac.concat(r12_push_west, r12_push_south, r12_push_east, r12_push_north),
         12,
         south4,
@@ -4122,9 +4246,40 @@ def Mesh(
         credit11,
         released,
     )
-    north13, east13, south13, west13, credit13, core13 = Station(
-        task13,
-        accepted13,
+    (
+        north13,
+        east13,
+        south13,
+        west13,
+        credit13,
+        core13,
+        missing13,
+        reads13,
+        writes13,
+        op13,
+        members13,
+        n13_tx,
+        n13_status,
+        n13_report,
+        n13_fault,
+        window13,
+        active13,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image13,
+        post13,
+        words13,
+        command,
+        write,
+        domain,
+        8192,
+        injected[13:14],
+        r13_delivery,
+        landed[13:14],
+        faults,
         ac.concat(r13_push_west, r13_push_south, r13_push_east, r13_push_north),
         13,
         south5,
@@ -4137,9 +4292,40 @@ def Mesh(
         credit12,
         released,
     )
-    north14, east14, south14, west14, credit14, core14 = Station(
-        task14,
-        accepted14,
+    (
+        north14,
+        east14,
+        south14,
+        west14,
+        credit14,
+        core14,
+        missing14,
+        reads14,
+        writes14,
+        op14,
+        members14,
+        n14_tx,
+        n14_status,
+        n14_report,
+        n14_fault,
+        window14,
+        active14,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image14,
+        post14,
+        words14,
+        command,
+        write,
+        domain,
+        16384,
+        injected[14:15],
+        r14_delivery,
+        landed[14:15],
+        faults,
         ac.concat(r14_push_west, r14_push_south, r14_push_east, r14_push_north),
         14,
         south6,
@@ -4152,9 +4338,40 @@ def Mesh(
         credit13,
         released,
     )
-    north15, east15, south15, west15, credit15, core15 = Station(
-        task15,
-        accepted15,
+    (
+        north15,
+        east15,
+        south15,
+        west15,
+        credit15,
+        core15,
+        missing15,
+        reads15,
+        writes15,
+        op15,
+        members15,
+        n15_tx,
+        n15_status,
+        n15_report,
+        n15_fault,
+        window15,
+        active15,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image15,
+        post15,
+        words15,
+        command,
+        write,
+        domain,
+        32768,
+        injected[15:16],
+        r15_delivery,
+        landed[15:16],
+        faults,
         ac.concat(r15_push_west, r15_push_south, r15_push_east, r15_push_north),
         15,
         south7,
@@ -4167,9 +4384,40 @@ def Mesh(
         credit14,
         released,
     )
-    north16, east16, south16, west16, credit16, core16 = Station(
-        task16,
-        accepted16,
+    (
+        north16,
+        east16,
+        south16,
+        west16,
+        credit16,
+        core16,
+        missing16,
+        reads16,
+        writes16,
+        op16,
+        members16,
+        n16_tx,
+        n16_status,
+        n16_report,
+        n16_fault,
+        window16,
+        active16,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image16,
+        post16,
+        words16,
+        command,
+        write,
+        domain,
+        65536,
+        injected[16:17],
+        r16_delivery,
+        landed[16:17],
+        faults,
         ac.concat(r16_push_west, r16_push_south, r16_push_east, r16_push_north),
         16,
         south8,
@@ -4182,9 +4430,40 @@ def Mesh(
         0,
         released,
     )
-    north17, east17, south17, west17, credit17, core17 = Station(
-        task17,
-        accepted17,
+    (
+        north17,
+        east17,
+        south17,
+        west17,
+        credit17,
+        core17,
+        missing17,
+        reads17,
+        writes17,
+        op17,
+        members17,
+        n17_tx,
+        n17_status,
+        n17_report,
+        n17_fault,
+        window17,
+        active17,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image17,
+        post17,
+        words17,
+        command,
+        write,
+        domain,
+        131072,
+        injected[17:18],
+        r17_delivery,
+        landed[17:18],
+        faults,
         ac.concat(r17_push_west, r17_push_south, r17_push_east, r17_push_north),
         17,
         south9,
@@ -4197,9 +4476,40 @@ def Mesh(
         credit16,
         released,
     )
-    north18, east18, south18, west18, credit18, core18 = Station(
-        task18,
-        accepted18,
+    (
+        north18,
+        east18,
+        south18,
+        west18,
+        credit18,
+        core18,
+        missing18,
+        reads18,
+        writes18,
+        op18,
+        members18,
+        n18_tx,
+        n18_status,
+        n18_report,
+        n18_fault,
+        window18,
+        active18,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image18,
+        post18,
+        words18,
+        command,
+        write,
+        domain,
+        262144,
+        injected[18:19],
+        r18_delivery,
+        landed[18:19],
+        faults,
         ac.concat(r18_push_west, r18_push_south, r18_push_east, r18_push_north),
         18,
         south10,
@@ -4212,9 +4522,40 @@ def Mesh(
         credit17,
         released,
     )
-    north19, east19, south19, west19, credit19, core19 = Station(
-        task19,
-        accepted19,
+    (
+        north19,
+        east19,
+        south19,
+        west19,
+        credit19,
+        core19,
+        missing19,
+        reads19,
+        writes19,
+        op19,
+        members19,
+        n19_tx,
+        n19_status,
+        n19_report,
+        n19_fault,
+        window19,
+        active19,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image19,
+        post19,
+        words19,
+        command,
+        write,
+        domain,
+        524288,
+        injected[19:20],
+        r19_delivery,
+        landed[19:20],
+        faults,
         ac.concat(r19_push_west, r19_push_south, r19_push_east, r19_push_north),
         19,
         south11,
@@ -4227,9 +4568,40 @@ def Mesh(
         credit18,
         released,
     )
-    north20, east20, south20, west20, credit20, core20 = Station(
-        task20,
-        accepted20,
+    (
+        north20,
+        east20,
+        south20,
+        west20,
+        credit20,
+        core20,
+        missing20,
+        reads20,
+        writes20,
+        op20,
+        members20,
+        n20_tx,
+        n20_status,
+        n20_report,
+        n20_fault,
+        window20,
+        active20,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image20,
+        post20,
+        words20,
+        command,
+        write,
+        domain,
+        1048576,
+        injected[20:21],
+        r20_delivery,
+        landed[20:21],
+        faults,
         ac.concat(r20_push_west, r20_push_south, r20_push_east, r20_push_north),
         20,
         south12,
@@ -4242,9 +4614,40 @@ def Mesh(
         credit19,
         released,
     )
-    north21, east21, south21, west21, credit21, core21 = Station(
-        task21,
-        accepted21,
+    (
+        north21,
+        east21,
+        south21,
+        west21,
+        credit21,
+        core21,
+        missing21,
+        reads21,
+        writes21,
+        op21,
+        members21,
+        n21_tx,
+        n21_status,
+        n21_report,
+        n21_fault,
+        window21,
+        active21,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image21,
+        post21,
+        words21,
+        command,
+        write,
+        domain,
+        2097152,
+        injected[21:22],
+        r21_delivery,
+        landed[21:22],
+        faults,
         ac.concat(r21_push_west, r21_push_south, r21_push_east, r21_push_north),
         21,
         south13,
@@ -4257,9 +4660,40 @@ def Mesh(
         credit20,
         released,
     )
-    north22, east22, south22, west22, credit22, core22 = Station(
-        task22,
-        accepted22,
+    (
+        north22,
+        east22,
+        south22,
+        west22,
+        credit22,
+        core22,
+        missing22,
+        reads22,
+        writes22,
+        op22,
+        members22,
+        n22_tx,
+        n22_status,
+        n22_report,
+        n22_fault,
+        window22,
+        active22,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image22,
+        post22,
+        words22,
+        command,
+        write,
+        domain,
+        4194304,
+        injected[22:23],
+        r22_delivery,
+        landed[22:23],
+        faults,
         ac.concat(r22_push_west, r22_push_south, r22_push_east, r22_push_north),
         22,
         south14,
@@ -4272,9 +4706,40 @@ def Mesh(
         credit21,
         released,
     )
-    north23, east23, south23, west23, credit23, core23 = Station(
-        task23,
-        accepted23,
+    (
+        north23,
+        east23,
+        south23,
+        west23,
+        credit23,
+        core23,
+        missing23,
+        reads23,
+        writes23,
+        op23,
+        members23,
+        n23_tx,
+        n23_status,
+        n23_report,
+        n23_fault,
+        window23,
+        active23,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image23,
+        post23,
+        words23,
+        command,
+        write,
+        domain,
+        8388608,
+        injected[23:24],
+        r23_delivery,
+        landed[23:24],
+        faults,
         ac.concat(r23_push_west, r23_push_south, r23_push_east, r23_push_north),
         23,
         south15,
@@ -4287,9 +4752,40 @@ def Mesh(
         credit22,
         released,
     )
-    north24, east24, south24, west24, credit24, core24 = Station(
-        task24,
-        accepted24,
+    (
+        north24,
+        east24,
+        south24,
+        west24,
+        credit24,
+        core24,
+        missing24,
+        reads24,
+        writes24,
+        op24,
+        members24,
+        n24_tx,
+        n24_status,
+        n24_report,
+        n24_fault,
+        window24,
+        active24,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image24,
+        post24,
+        words24,
+        command,
+        write,
+        domain,
+        16777216,
+        injected[24:25],
+        r24_delivery,
+        landed[24:25],
+        faults,
         ac.concat(r24_push_west, r24_push_south, r24_push_east, r24_push_north),
         24,
         south16,
@@ -4302,9 +4798,40 @@ def Mesh(
         0,
         released,
     )
-    north25, east25, south25, west25, credit25, core25 = Station(
-        task25,
-        accepted25,
+    (
+        north25,
+        east25,
+        south25,
+        west25,
+        credit25,
+        core25,
+        missing25,
+        reads25,
+        writes25,
+        op25,
+        members25,
+        n25_tx,
+        n25_status,
+        n25_report,
+        n25_fault,
+        window25,
+        active25,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image25,
+        post25,
+        words25,
+        command,
+        write,
+        domain,
+        33554432,
+        injected[25:26],
+        r25_delivery,
+        landed[25:26],
+        faults,
         ac.concat(r25_push_west, r25_push_south, r25_push_east, r25_push_north),
         25,
         south17,
@@ -4317,9 +4844,40 @@ def Mesh(
         credit24,
         released,
     )
-    north26, east26, south26, west26, credit26, core26 = Station(
-        task26,
-        accepted26,
+    (
+        north26,
+        east26,
+        south26,
+        west26,
+        credit26,
+        core26,
+        missing26,
+        reads26,
+        writes26,
+        op26,
+        members26,
+        n26_tx,
+        n26_status,
+        n26_report,
+        n26_fault,
+        window26,
+        active26,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image26,
+        post26,
+        words26,
+        command,
+        write,
+        domain,
+        67108864,
+        injected[26:27],
+        r26_delivery,
+        landed[26:27],
+        faults,
         ac.concat(r26_push_west, r26_push_south, r26_push_east, r26_push_north),
         26,
         south18,
@@ -4332,9 +4890,40 @@ def Mesh(
         credit25,
         released,
     )
-    north27, east27, south27, west27, credit27, core27 = Station(
-        task27,
-        accepted27,
+    (
+        north27,
+        east27,
+        south27,
+        west27,
+        credit27,
+        core27,
+        missing27,
+        reads27,
+        writes27,
+        op27,
+        members27,
+        n27_tx,
+        n27_status,
+        n27_report,
+        n27_fault,
+        window27,
+        active27,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image27,
+        post27,
+        words27,
+        command,
+        write,
+        domain,
+        134217728,
+        injected[27:28],
+        r27_delivery,
+        landed[27:28],
+        faults,
         ac.concat(r27_push_west, r27_push_south, r27_push_east, r27_push_north),
         27,
         south19,
@@ -4347,9 +4936,40 @@ def Mesh(
         credit26,
         released,
     )
-    north28, east28, south28, west28, credit28, core28 = Station(
-        task28,
-        accepted28,
+    (
+        north28,
+        east28,
+        south28,
+        west28,
+        credit28,
+        core28,
+        missing28,
+        reads28,
+        writes28,
+        op28,
+        members28,
+        n28_tx,
+        n28_status,
+        n28_report,
+        n28_fault,
+        window28,
+        active28,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image28,
+        post28,
+        words28,
+        command,
+        write,
+        domain,
+        268435456,
+        injected[28:29],
+        r28_delivery,
+        landed[28:29],
+        faults,
         ac.concat(r28_push_west, r28_push_south, r28_push_east, r28_push_north),
         28,
         south20,
@@ -4362,9 +4982,40 @@ def Mesh(
         credit27,
         released,
     )
-    north29, east29, south29, west29, credit29, core29 = Station(
-        task29,
-        accepted29,
+    (
+        north29,
+        east29,
+        south29,
+        west29,
+        credit29,
+        core29,
+        missing29,
+        reads29,
+        writes29,
+        op29,
+        members29,
+        n29_tx,
+        n29_status,
+        n29_report,
+        n29_fault,
+        window29,
+        active29,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image29,
+        post29,
+        words29,
+        command,
+        write,
+        domain,
+        536870912,
+        injected[29:30],
+        r29_delivery,
+        landed[29:30],
+        faults,
         ac.concat(r29_push_west, r29_push_south, r29_push_east, r29_push_north),
         29,
         south21,
@@ -4377,9 +5028,40 @@ def Mesh(
         credit28,
         released,
     )
-    north30, east30, south30, west30, credit30, core30 = Station(
-        task30,
-        accepted30,
+    (
+        north30,
+        east30,
+        south30,
+        west30,
+        credit30,
+        core30,
+        missing30,
+        reads30,
+        writes30,
+        op30,
+        members30,
+        n30_tx,
+        n30_status,
+        n30_report,
+        n30_fault,
+        window30,
+        active30,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image30,
+        post30,
+        words30,
+        command,
+        write,
+        domain,
+        1073741824,
+        injected[30:31],
+        r30_delivery,
+        landed[30:31],
+        faults,
         ac.concat(r30_push_west, r30_push_south, r30_push_east, r30_push_north),
         30,
         south22,
@@ -4392,9 +5074,40 @@ def Mesh(
         credit29,
         released,
     )
-    north31, east31, south31, west31, credit31, core31 = Station(
-        task31,
-        accepted31,
+    (
+        north31,
+        east31,
+        south31,
+        west31,
+        credit31,
+        core31,
+        missing31,
+        reads31,
+        writes31,
+        op31,
+        members31,
+        n31_tx,
+        n31_status,
+        n31_report,
+        n31_fault,
+        window31,
+        active31,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image31,
+        post31,
+        words31,
+        command,
+        write,
+        domain,
+        2147483648,
+        injected[31:32],
+        r31_delivery,
+        landed[31:32],
+        faults,
         ac.concat(r31_push_west, r31_push_south, r31_push_east, r31_push_north),
         31,
         south23,
@@ -4407,9 +5120,40 @@ def Mesh(
         credit30,
         released,
     )
-    north32, east32, south32, west32, credit32, core32 = Station(
-        task32,
-        accepted32,
+    (
+        north32,
+        east32,
+        south32,
+        west32,
+        credit32,
+        core32,
+        missing32,
+        reads32,
+        writes32,
+        op32,
+        members32,
+        n32_tx,
+        n32_status,
+        n32_report,
+        n32_fault,
+        window32,
+        active32,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image32,
+        post32,
+        words32,
+        command,
+        write,
+        domain,
+        4294967296,
+        injected[32:33],
+        r32_delivery,
+        landed[32:33],
+        faults,
         ac.concat(r32_push_west, r32_push_south, r32_push_east, r32_push_north),
         32,
         south24,
@@ -4422,9 +5166,40 @@ def Mesh(
         0,
         released,
     )
-    north33, east33, south33, west33, credit33, core33 = Station(
-        task33,
-        accepted33,
+    (
+        north33,
+        east33,
+        south33,
+        west33,
+        credit33,
+        core33,
+        missing33,
+        reads33,
+        writes33,
+        op33,
+        members33,
+        n33_tx,
+        n33_status,
+        n33_report,
+        n33_fault,
+        window33,
+        active33,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image33,
+        post33,
+        words33,
+        command,
+        write,
+        domain,
+        8589934592,
+        injected[33:34],
+        r33_delivery,
+        landed[33:34],
+        faults,
         ac.concat(r33_push_west, r33_push_south, r33_push_east, r33_push_north),
         33,
         south25,
@@ -4437,9 +5212,40 @@ def Mesh(
         credit32,
         released,
     )
-    north34, east34, south34, west34, credit34, core34 = Station(
-        task34,
-        accepted34,
+    (
+        north34,
+        east34,
+        south34,
+        west34,
+        credit34,
+        core34,
+        missing34,
+        reads34,
+        writes34,
+        op34,
+        members34,
+        n34_tx,
+        n34_status,
+        n34_report,
+        n34_fault,
+        window34,
+        active34,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image34,
+        post34,
+        words34,
+        command,
+        write,
+        domain,
+        17179869184,
+        injected[34:35],
+        r34_delivery,
+        landed[34:35],
+        faults,
         ac.concat(r34_push_west, r34_push_south, r34_push_east, r34_push_north),
         34,
         south26,
@@ -4452,9 +5258,40 @@ def Mesh(
         credit33,
         released,
     )
-    north35, east35, south35, west35, credit35, core35 = Station(
-        task35,
-        accepted35,
+    (
+        north35,
+        east35,
+        south35,
+        west35,
+        credit35,
+        core35,
+        missing35,
+        reads35,
+        writes35,
+        op35,
+        members35,
+        n35_tx,
+        n35_status,
+        n35_report,
+        n35_fault,
+        window35,
+        active35,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image35,
+        post35,
+        words35,
+        command,
+        write,
+        domain,
+        34359738368,
+        injected[35:36],
+        r35_delivery,
+        landed[35:36],
+        faults,
         ac.concat(r35_push_west, r35_push_south, r35_push_east, r35_push_north),
         35,
         south27,
@@ -4467,9 +5304,40 @@ def Mesh(
         credit34,
         released,
     )
-    north36, east36, south36, west36, credit36, core36 = Station(
-        task36,
-        accepted36,
+    (
+        north36,
+        east36,
+        south36,
+        west36,
+        credit36,
+        core36,
+        missing36,
+        reads36,
+        writes36,
+        op36,
+        members36,
+        n36_tx,
+        n36_status,
+        n36_report,
+        n36_fault,
+        window36,
+        active36,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image36,
+        post36,
+        words36,
+        command,
+        write,
+        domain,
+        68719476736,
+        injected[36:37],
+        r36_delivery,
+        landed[36:37],
+        faults,
         ac.concat(r36_push_west, r36_push_south, r36_push_east, r36_push_north),
         36,
         south28,
@@ -4482,9 +5350,40 @@ def Mesh(
         credit35,
         released,
     )
-    north37, east37, south37, west37, credit37, core37 = Station(
-        task37,
-        accepted37,
+    (
+        north37,
+        east37,
+        south37,
+        west37,
+        credit37,
+        core37,
+        missing37,
+        reads37,
+        writes37,
+        op37,
+        members37,
+        n37_tx,
+        n37_status,
+        n37_report,
+        n37_fault,
+        window37,
+        active37,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image37,
+        post37,
+        words37,
+        command,
+        write,
+        domain,
+        137438953472,
+        injected[37:38],
+        r37_delivery,
+        landed[37:38],
+        faults,
         ac.concat(r37_push_west, r37_push_south, r37_push_east, r37_push_north),
         37,
         south29,
@@ -4497,9 +5396,40 @@ def Mesh(
         credit36,
         released,
     )
-    north38, east38, south38, west38, credit38, core38 = Station(
-        task38,
-        accepted38,
+    (
+        north38,
+        east38,
+        south38,
+        west38,
+        credit38,
+        core38,
+        missing38,
+        reads38,
+        writes38,
+        op38,
+        members38,
+        n38_tx,
+        n38_status,
+        n38_report,
+        n38_fault,
+        window38,
+        active38,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image38,
+        post38,
+        words38,
+        command,
+        write,
+        domain,
+        274877906944,
+        injected[38:39],
+        r38_delivery,
+        landed[38:39],
+        faults,
         ac.concat(r38_push_west, r38_push_south, r38_push_east, r38_push_north),
         38,
         south30,
@@ -4512,9 +5442,40 @@ def Mesh(
         credit37,
         released,
     )
-    north39, east39, south39, west39, credit39, core39 = Station(
-        task39,
-        accepted39,
+    (
+        north39,
+        east39,
+        south39,
+        west39,
+        credit39,
+        core39,
+        missing39,
+        reads39,
+        writes39,
+        op39,
+        members39,
+        n39_tx,
+        n39_status,
+        n39_report,
+        n39_fault,
+        window39,
+        active39,
+    ) = Tile(
+        running,
+        traffic,
+        preload,
+        boot.address,
+        image39,
+        post39,
+        words39,
+        command,
+        write,
+        domain,
+        549755813888,
+        injected[39:40],
+        r39_delivery,
+        landed[39:40],
+        faults,
         ac.concat(r39_push_west, r39_push_south, r39_push_east, r39_push_north),
         39,
         south31,
@@ -4610,4 +5571,6 @@ def Mesh(
         n37_status,
         n38_status,
         n39_status,
+        command,
+        1 if done else 0,
     )

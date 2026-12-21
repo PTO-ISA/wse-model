@@ -17,21 +17,23 @@ case "${1:-}" in
   "")
     if (( ${#selection[@]} )); then echo "--core-id requires a case or tasks" >&2; exit 2; fi
     if [[ "$target" == soc ]]; then
-      driver=("$PYC_LOCAL_PYTHON" driver/pypto.py)
+      driver=("$PYC_LOCAL_PYTHON" run.py)
       for case_name in multicast broadcast collectives; do
-        stage "$case_name" "${driver[@]}" "workloads/$case_name"
+        stage "$case_name" "${driver[@]}" "workloads/$case_name" --verify
       done
       stage calendar-allreduce "${driver[@]}" workloads/calendar_allreduce --trace build/test-allreduce.json
       stage receive-fault "${driver[@]}" workloads/mixed --check-fault
       for name in reduction ffn overlap mixed tp40_matmul; do
         stage "$name" "$PYC_LOCAL_PYTHON" "tests/$name.py"
       done
-      stage pgas-allreduce "${driver[@]}" workloads/allreduce
+      stage pgas-allreduce "${driver[@]}" workloads/allreduce --verify
       stage pypto-tests "$PYC_LOCAL_PYTHON" tests/pypto_replay.py
     fi
+    stage "offline-$target" "$PYC_LOCAL_PYTHON" tests/offline.py "$target"
+    stage "autonomy-$target" "$PYC_LOCAL_PYTHON" tests/autonomy.py "$target"
     stage "pto-$target" "$PYC_LOCAL_PYTHON" tests/pto_replay.py "$target" ;;
   --case|--tasks)
     input=${2:?missing input}
-    stage pypto "$PYC_LOCAL_PYTHON" driver/pypto.py "$input" --target "$target" "${selection[@]}" "${@:3}" ;;
-  *) echo "usage: bash test.sh [--no-build] [--target core|soc] [--case DIR | --tasks FILE] [--core-id N] [--calreg FILE] [--trace FILE]" >&2; exit 2 ;;
+    stage pypto "$PYC_LOCAL_PYTHON" run.py "$input" --target "$target" "${selection[@]}" "${@:3}" ;;
+  *) echo "usage: bash test.sh [--no-build] [--target core|soc] [--case DIR | --tasks FILE] [--core-id N] [--calreg FILE] [--max-cycles N] [--clock-only | --record DIR | --verify | --trace FILE]" >&2; exit 2 ;;
 esac

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "calreg.hpp"
+#include "../../loader/calendar/calreg.hpp"
 
 namespace wse::cal {
 using gfsim::Bits;
