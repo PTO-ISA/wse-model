@@ -69,6 +69,7 @@ package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["wse_model", "wse_model.*"]
 
 [tool.setuptools.package-data]
 wse_model = ["py.typed", "data/*.json"]
@@ -83,6 +84,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "T20"]
 ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
+"src/pycircuit/wse-lite/{driver,tests,tools}/*.py" = ["T201"]
 "src/wse_model/acir/**/*.py" = ["N803", "N806", "N815"]
 "src/wse_model/cli.py" = ["T201"]
 "tests/**/*.py" = ["T201", "N803", "N806"]

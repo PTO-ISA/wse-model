@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/PTO-ISA/pyCircuit",
+  "revision": "9541a3e2f0eb3dbd7ca2b9e0eb86c84f6c228c09",
+  "patches": [],
+  "note": "External CompilerDev and C++ runtime used to build the standalone WSE-Lite simulation."
+}
