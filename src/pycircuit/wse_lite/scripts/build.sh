@@ -2,7 +2,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="$root/.pycircuit_out/mesh"
-pycircuit=${PYCIRCUIT_ROOT:-"$root/../../../pyCircuit"}
+pycircuit=${PYCIRCUIT_ROOT:-"$root/../../../../pyCircuit"}
 sdk=${PYC_TOOLCHAIN_ROOT:-"$pycircuit/.pycircuit_out/install"}
 compiler="$sdk/bin/pycircuit"
 mkdir -p "$out"

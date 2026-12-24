@@ -1,6 +1,6 @@
 # WSE-Lite 负载与仿真
 
-以下命令均在 `src/wse_lite` 目录中运行。首次运行前按[构建说明](../README.md#快速运行)构建仿真器。
+以下命令均在 `src/pycircuit/wse_lite` 目录中运行。首次运行前按[构建说明](../README.md#快速运行)构建仿真器。
 
 ## 运行九核示例
 

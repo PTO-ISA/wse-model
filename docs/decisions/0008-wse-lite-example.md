@@ -3,7 +3,7 @@
 - **Status** proposed
 - **Date** 2026-12-24
 - **Design sources** [System whitepaper](../design/wse-system-architecture-whitepaper.md) §§3.3, 4.5–4.7 and 5.1
-- **Code** `src/wse_lite/model/` and `src/wse_lite/scripts/`
+- **Code** `src/pycircuit/wse_lite/model/` and `src/pycircuit/wse_lite/scripts/`
 
 ## Context
 
@@ -32,4 +32,4 @@ golden vectors remain authoritative for the baseline.
 
 - [SuperscalarNPU whitepaper decision](0007-superscalarnpu-whitepaper.md)
 - [Calendar scheme](../design/wse-calendar-scheme.md) §§1.8 and 6.3
-- `src/wse_lite/docs/spec.md` describes the example contract and workload checks.
+- `src/pycircuit/wse_lite/docs/spec.md` describes the example contract and workload checks.

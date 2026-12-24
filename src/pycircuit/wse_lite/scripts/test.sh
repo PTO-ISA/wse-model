@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-PYCIRCUIT_ROOT="$(cd "${PYCIRCUIT_ROOT:-$root/../../../pyCircuit}" && pwd)"
+PYCIRCUIT_ROOT="$(cd "${PYCIRCUIT_ROOT:-$root/../../../../pyCircuit}" && pwd)"
 export PYCIRCUIT_ROOT
 cd "$root"
 bash scripts/build.sh

@@ -34,7 +34,7 @@
 `PYCIRCUIT_ROOT` 和 `PYC_TOOLCHAIN_ROOT`，建议使用绝对路径。以下命令从 wse-model 根目录开始。
 
 ```bash
-cd src/wse_lite
+cd src/pycircuit/wse_lite
 bash scripts/build.sh
 python3 scripts/run.py workloads/copy.json
 python3 scripts/run.py workloads/mesh.json
@@ -45,7 +45,7 @@ python3 scripts/run.py workloads/mesh.json
 
 ## 验证
 
-在 `src/wse_lite` 下运行以下命令。
+在 `src/pycircuit/wse_lite` 下运行以下命令。
 
 ```bash
 # 检查运行时负载，需要先执行 scripts/build.sh
