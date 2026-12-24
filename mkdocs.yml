@@ -76,6 +76,7 @@ nav:
       - "0005 Static route-table layout": decisions/0005-static-table-layout.md
       - "0006 Two roofline verdicts": decisions/0006-two-roofline-verdicts.md
       - "0007 SuperscalarNPU whitepaper": decisions/0007-superscalarnpu-whitepaper.md
+      - "0008 WSE-Lite communication example": decisions/0008-wse-lite-example.md
   - Development:
       - Getting started: development/getting-started.md
       - Testing and gates: development/testing-and-gates.md

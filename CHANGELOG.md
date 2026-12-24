@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the standalone [WSE-Lite 3×3 mesh](src/wse_lite/README.md) with JSON
+  workloads, 100 MiB of SRAM per core and timed Tile transfers.
+
 - Repository scaffolding: governance documents, packaging, lint/format
   configuration, CI, documentation skeleton, and the model package layout.
 - Design sources under `docs/design/`: the WSE system architecture whitepaper
