@@ -32,8 +32,8 @@ migration boundary and the remaining interface decisions.
 
 ## WSE-Lite communication example
 
-[WSE-Lite](src/pycircuit/wse_lite/README.md) runs JSON programs on nine autonomous cores
-in a 3×3 mesh. The example covers multi-hop writes, link contention and
+[WSE-Lite](src/pycircuit/wse_lite/README.md) runs JSON programs on a 3×3 or 5×8 mesh
+of autonomous cores. The example covers multi-hop writes, link contention and
 notification after SRAM writeback. It uses a separately pinned pyCircuit SDK.
 The Calendar model, CLI and Python package retain their existing contracts.
 See [decision 0008](docs/decisions/0008-wse-lite-example.md) for the scope of the example.

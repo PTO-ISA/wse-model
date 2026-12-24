@@ -14,7 +14,7 @@ encoding and scheduling contracts.
 
 ## Decision
 
-Keep WSE-Lite as a separate pyCircuit example. Its 3×3 mesh, 100 MiB per
+Keep WSE-Lite as a separate pyCircuit example. Its 3×3 and 5×8 meshes, 100 MiB per
 node, 1024-byte SRAM rows and 64 payload bytes per link cycle are explicit
 experiment settings. Each router rotates over five inputs. A consumer counts
 a Tile once when the final write commits. Programs wait for required data
