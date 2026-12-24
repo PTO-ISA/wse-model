@@ -85,7 +85,8 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 # pyCircuit captures assignments to module state inside Rules and Methods.
-"src/pycircuit/wse_lite/model/node.py" = ["F841", "N803"]
+"src/pycircuit/wse_lite/model/core.py" = ["F841"]
+"src/pycircuit/wse_lite/model/ssa.py" = ["N803"]
 "src/pycircuit/wse_lite/model/router.py" = ["F841"]
 "src/pycircuit/wse_lite/scripts/bench.py" = ["F841"]
 "src/pycircuit/wse_lite/scripts/{run,verify}.py" = ["T201"]
