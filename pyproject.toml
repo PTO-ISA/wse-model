@@ -69,6 +69,7 @@ package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+exclude = ["pycircuit", "pycircuit.*"]
 
 [tool.setuptools.package-data]
 wse_model = ["py.typed", "data/*.json"]
@@ -82,7 +83,16 @@ extend-exclude = ["docs/design"]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "T20"]
 ignore = ["E501"]
 
+[tool.ruff.lint.isort]
+# pycircuit is the external SDK, even under the src/pycircuit example directory.
+known-third-party = ["pycircuit"]
+
 [tool.ruff.lint.per-file-ignores]
+# pyCircuit captures assignments to module state inside Rules and Methods.
+"src/pycircuit/wse_lite/model/{core,ssa}.py" = ["F841"]
+"src/pycircuit/wse_lite/model/router.py" = ["F841"]
+"src/pycircuit/wse_lite/scripts/bench.py" = ["F841"]
+"src/pycircuit/wse_lite/scripts/{run,verify}.py" = ["T201"]
 "src/wse_model/acir/**/*.py" = ["N803", "N806", "N815"]
 "src/wse_model/cli.py" = ["T201"]
 "tests/**/*.py" = ["T201", "N803", "N806"]
